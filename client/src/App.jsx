@@ -1,0 +1,38 @@
+import { Link, Navigate, Route, Routes } from "react-router-dom";
+import { AuthProvider, useAuth } from "./features/auth/AuthProvider.jsx";
+import LoginPage from "./features/auth/LoginPage.jsx";
+import RegisterPage from "./features/auth/RegisterPage.jsx";
+
+function HomePage() {
+  const { user, loading, logout } = useAuth();
+
+  if (loading) {
+    return <main className="welcome"><p role="status">Loading your session...</p></main>;
+  }
+
+  if (!user) return <Navigate to="/login" replace />;
+
+  return (
+    <main className="welcome">
+      <p className="eyebrow">ClinicQueue</p>
+      <h1>Welcome, {user.name}.</h1>
+      <p className="description">Signed in as {user.role.toLowerCase()}.</p>
+      <button className="secondary-button" type="button" onClick={logout}>Sign out</button>
+    </main>
+  );
+}
+
+function App() {
+  return (
+    <AuthProvider>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/" element={<HomePage />} />
+        <Route path="*" element={<main className="welcome"><p>Page not found.</p><Link to="/">Go home</Link></main>} />
+      </Routes>
+    </AuthProvider>
+  );
+}
+
+export default App;
