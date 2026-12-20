@@ -29,8 +29,9 @@ export default function LoginPage() {
     setError("");
     setPending(true);
     try {
-      await login(form);
-      navigate(location.state?.from?.pathname || "/", { replace: true });
+      const authenticatedUser = await login(form);
+      const defaultPath = authenticatedUser.role === "Patient" ? "/patient" : "/";
+      navigate(location.state?.from?.pathname || defaultPath, { replace: true });
     } catch (requestError) {
       setError(requestError.message);
     } finally {

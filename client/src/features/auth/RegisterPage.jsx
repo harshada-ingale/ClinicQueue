@@ -31,7 +31,7 @@ export default function RegisterPage() {
     setPending(true);
     try {
       await register(form);
-      navigate("/", { replace: true });
+      navigate("/patient", { replace: true });
     } catch (requestError) {
       setError(requestError.message);
     } finally {

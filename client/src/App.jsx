@@ -2,6 +2,7 @@ import { Link, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./features/auth/AuthProvider.jsx";
 import LoginPage from "./features/auth/LoginPage.jsx";
 import RegisterPage from "./features/auth/RegisterPage.jsx";
+import PatientDashboard from "./features/patients/PatientDashboard.jsx";
 
 function HomePage() {
   const { user, loading, logout } = useAuth();
@@ -11,6 +12,7 @@ function HomePage() {
   }
 
   if (!user) return <Navigate to="/login" replace />;
+  if (user.role === "Patient") return <Navigate to="/patient" replace />;
 
   return (
     <main className="welcome">
@@ -22,6 +24,17 @@ function HomePage() {
   );
 }
 
+function PatientRoute() {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return <main className="welcome"><p role="status">Loading your session...</p></main>;
+  }
+  if (!user) return <Navigate to="/login" replace />;
+  if (user.role !== "Patient") return <Navigate to="/" replace />;
+  return <PatientDashboard />;
+}
+
 function App() {
   return (
     <AuthProvider>
@@ -29,6 +42,7 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/" element={<HomePage />} />
+        <Route path="/patient" element={<PatientRoute />} />
         <Route path="*" element={<main className="welcome"><p>Page not found.</p><Link to="/">Go home</Link></main>} />
       </Routes>
     </AuthProvider>

@@ -2,6 +2,7 @@ import express from "express";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import authRoutes from "./features/auth/auth.routes.js";
+import patientRoutes from "./features/patients/patient.routes.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 
 const app = express();
@@ -22,6 +23,7 @@ app.get("/", (_request, response) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/patients", patientRoutes);
 app.use(errorHandler);
 
 export default app;
