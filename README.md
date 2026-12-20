@@ -87,9 +87,32 @@ requests must come from the configured `CLIENT_ORIGIN`. Use HTTPS in production.
 Role authorization middleware is available for future protected endpoints and
 checks the user's stored role. No staff provisioning endpoint is exposed.
 
+## Patient and Doctor portals
+
+Patient accounts use the protected `/patient` dashboard and `/api/patients`
+endpoints. Doctor accounts use the protected `/doctor` dashboard and these
+Doctor-only endpoints:
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET /api/doctors/me` | Return the authenticated Doctor's safe profile |
+| `PATCH /api/doctors/me` | Update the authenticated Doctor's `name` and `specialization` |
+
+Doctor endpoints require the signed authentication cookie and a stored `Doctor`
+role. Profile operations are scoped to the signed-in user's existing account;
+role, user ID, email, and password cannot be changed through the Doctor profile
+API. `specialization` is an optional profile field on the shared User record.
+Doctor and Receptionist accounts are provisioned through a trusted process;
+public registration remains Patient-only.
+
+The Doctor dashboard includes an appointments empty state until the separate
+Appointment Module is available. It does not create appointments or show
+invented appointment data.
+
 ## Checks
 
-Run the backend auth tests and syntax checks, and build the frontend:
+Run the backend authentication, Patient, and Doctor API tests and syntax checks,
+and build the frontend:
 
 ```powershell
 npm --prefix server test
@@ -97,11 +120,11 @@ npm --prefix server run check
 npm --prefix client run build
 ```
 
-The auth tests use a disposable in-memory MongoDB instance, isolated from any
+Backend API tests use disposable in-memory MongoDB instances, isolated from any
 local or Atlas database.
 
 ## Not included yet
 
 This scaffold does not include password reset, email verification, refresh-token
-flows, staff self-registration or an admin provisioning interface, appointments,
-queue management, or other clinic workflows.
+flows, staff self-registration or an admin provisioning interface, appointment
+booking or management, queue management, or other clinic workflows.

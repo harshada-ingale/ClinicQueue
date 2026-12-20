@@ -1,0 +1,231 @@
+.doctor-dashboard {
+  min-height: 100vh;
+  background: #f5f7fb;
+}
+
+.doctor-header {
+  display: flex;
+  min-height: 4.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(1rem, 5vw, 4rem);
+  border-bottom: 1px solid #e1e7f0;
+  background: #fff;
+}
+
+.doctor-brand {
+  color: #17243b;
+  font-size: 1.15rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+}
+
+.doctor-signout {
+  padding: 0.6rem 0.9rem;
+  border: 1px solid #cbd4e1;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #29364b;
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.doctor-content {
+  width: min(100% - 2rem, 68rem);
+  margin: 0 auto;
+  padding: clamp(2rem, 6vw, 4rem) 0;
+}
+
+.doctor-heading {
+  margin-bottom: 2rem;
+}
+
+.doctor-heading h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+
+.doctor-heading p:last-child {
+  margin: 0.75rem 0 0;
+  color: #59677d;
+}
+
+.doctor-eyebrow {
+  margin: 0 0 0.5rem;
+  color: #4263eb;
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.doctor-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.doctor-card {
+  min-width: 0;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid #e1e7f0;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 1rem 2.5rem rgb(23 36 59 / 5%);
+}
+
+.doctor-card h2 {
+  margin: 0;
+  color: #17243b;
+  font-size: 1.35rem;
+  letter-spacing: -0.025em;
+}
+
+.doctor-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.doctor-role {
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  background: #e8edff;
+  color: #2947bd;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.doctor-profile-form {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.doctor-profile-form label {
+  margin-top: 0.35rem;
+  color: #29364b;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.doctor-profile-form input {
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #cbd4e1;
+  border-radius: 0.5rem;
+  color: #17243b;
+}
+
+.doctor-profile-form input[readonly] {
+  background: #f5f7fb;
+  color: #59677d;
+}
+
+.doctor-profile-form input:focus-visible,
+.doctor-profile-form button:focus-visible,
+.doctor-signout:focus-visible {
+  outline: 3px solid rgb(66 99 235 / 35%);
+  outline-offset: 2px;
+}
+
+.doctor-field-note {
+  margin: 0.2rem 0 0;
+  color: #59677d;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.doctor-primary-button {
+  min-height: 2.9rem;
+  margin-top: 0.65rem;
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: #4263eb;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.doctor-primary-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.doctor-appointments > h2 {
+  margin-bottom: 1.5rem;
+}
+
+.doctor-empty-state {
+  display: grid;
+  min-height: 13rem;
+  align-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  border: 1px dashed #cbd4e1;
+  border-radius: 0.75rem;
+  color: #59677d;
+  text-align: center;
+}
+
+.doctor-empty-state p {
+  max-width: 19rem;
+  margin: 0;
+  line-height: 1.6;
+}
+
+.doctor-calendar-icon {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #eef2ff;
+  color: #4263eb;
+  font-size: 1.25rem;
+}
+
+.doctor-status {
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  background: #f0f2f6;
+  color: #59677d;
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.doctor-alert {
+  margin: 0 0 1rem;
+  padding: 0.8rem 1rem;
+  border-radius: 0.6rem;
+}
+
+.doctor-alert-error {
+  background: #fff0ef;
+  color: #b42318;
+}
+
+.doctor-alert-success {
+  background: #ecfdf3;
+  color: #067647;
+}
+
+.doctor-loading {
+  padding: 3rem 1rem;
+  color: #59677d;
+  text-align: center;
+}
+
+@media (max-width: 700px) {
+  .doctor-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .doctor-content {
+    width: min(100% - 1.25rem, 36rem);
+  }
+}
