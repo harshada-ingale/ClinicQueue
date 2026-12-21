@@ -2,11 +2,27 @@ import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider.jsx";
 import {
-  getPatientAppointments,
   getPatientProfile,
   updatePatientProfile,
 } from "./patientApi.js";
+import {
+  bookAppointment,
+  getPatientAppointments,
+  listAvailableDates,
+  listAvailableSlots,
+  listDoctors,
+} from "../appointments/appointmentApi.js";
 import "./PatientDashboard.css";
+
+const dateLabel = (value) => new Date(`${value}T12:00:00Z`).toLocaleDateString(undefined, {
+  dateStyle: "long",
+  timeZone: "UTC",
+});
+const timeLabel = (value) => new Date(value).toLocaleTimeString(undefined, {
+  hour: "numeric",
+  minute: "2-digit",
+  timeZone: "Asia/Kolkata",
+});
 
 function validateProfile({ name, email }) {
   if (!name.trim() || name.trim().length > 100) {
@@ -21,9 +37,16 @@ function validateProfile({ name, email }) {
 export default function PatientDashboard() {
   const { user, loading: authLoading, logout, updateUser } = useAuth();
   const [profile, setProfile] = useState(null);
-  const [appointments, setAppointments] = useState(null);
+  const [appointments, setAppointments] = useState([]);
+  const [doctors, setDoctors] = useState([]);
+  const [dates, setDates] = useState([]);
+  const [slots, setSlots] = useState([]);
+  const [doctorId, setDoctorId] = useState("");
+  const [appointmentDate, setAppointmentDate] = useState("");
+  const [selectedSlot, setSelectedSlot] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [booking, setBooking] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -31,11 +54,13 @@ export default function PatientDashboard() {
     if (!user || user.role !== "Patient") return undefined;
     let active = true;
 
-    Promise.all([getPatientProfile(), getPatientAppointments()])
-      .then(([patientProfile, history]) => {
+    Promise.all([getPatientProfile(), getPatientAppointments(), listDoctors()])
+      .then(([patientProfile, history, availableDoctors]) => {
         if (!active) return;
         setProfile(patientProfile);
         setAppointments(history);
+        setDoctors(availableDoctors);
+        setDoctorId(availableDoctors[0]?.id || "");
       })
       .catch((requestError) => {
         if (active) setError(requestError.message);
@@ -48,6 +73,49 @@ export default function PatientDashboard() {
       active = false;
     };
   }, [user]);
+
+  useEffect(() => {
+    if (!doctorId) {
+      setDates([]);
+      setAppointmentDate("");
+      setSlots([]);
+      return undefined;
+    }
+    let active = true;
+    listAvailableDates(doctorId)
+      .then((availableDates) => {
+        if (!active) return;
+        setDates(availableDates);
+        setAppointmentDate(availableDates[0] || "");
+      })
+      .catch((requestError) => {
+        if (active) setError(requestError.message);
+      });
+    return () => {
+      active = false;
+    };
+  }, [doctorId]);
+
+  useEffect(() => {
+    if (!doctorId || !appointmentDate) {
+      setSlots([]);
+      setSelectedSlot("");
+      return undefined;
+    }
+    let active = true;
+    listAvailableSlots(doctorId, appointmentDate)
+      .then((availableSlots) => {
+        if (!active) return;
+        setSlots(availableSlots);
+        setSelectedSlot("");
+      })
+      .catch((requestError) => {
+        if (active) setError(requestError.message);
+      });
+    return () => {
+      active = false;
+    };
+  }, [doctorId, appointmentDate]);
 
   if (authLoading) {
     return <main className="patient-loading" role="status">Loading your account...</main>;
@@ -88,6 +156,37 @@ export default function PatientDashboard() {
       await logout();
     } catch (requestError) {
       setError(requestError.message);
+    }
+  }
+
+  async function handleBookAppointment(event) {
+    event.preventDefault();
+    if (!selectedSlot) {
+      setError("Choose an available appointment time.");
+      return;
+    }
+    setBooking(true);
+    setError("");
+    setNotice("");
+    try {
+      await bookAppointment(selectedSlot);
+      const [updatedAppointments, availableSlots, availableDates] = await Promise.all([
+        getPatientAppointments(),
+        listAvailableSlots(doctorId, appointmentDate),
+        listAvailableDates(doctorId),
+      ]);
+      setAppointments(updatedAppointments);
+      setSlots(availableSlots);
+      setDates(availableDates);
+      setAppointmentDate(availableDates.includes(appointmentDate)
+        ? appointmentDate
+        : availableDates[0] || "");
+      setSelectedSlot("");
+      setNotice("Your appointment has been booked.");
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setBooking(false);
     }
   }
 
@@ -156,25 +255,85 @@ export default function PatientDashboard() {
               </form>
             </section>
 
-            <section className="patient-card patient-history" aria-labelledby="history-title">
+            <section className="patient-card" aria-labelledby="book-appointment-title">
               <p className="patient-eyebrow">Appointments</p>
-              <h2 id="history-title">Appointment history</h2>
-              {appointments?.available ? (
-                appointments.appointments.length ? (
-                  <ul className="appointment-list">
-                    {appointments.appointments.map((appointment) => (
-                      <li key={appointment.id}>{appointment.label}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="patient-empty-state">You don’t have any appointments yet.</p>
-                )
+              <h2 id="book-appointment-title">Book an appointment</h2>
+              <form className="patient-profile-form appointment-booking-form" onSubmit={handleBookAppointment}>
+                <label htmlFor="appointment-doctor">Doctor</label>
+                <select
+                  id="appointment-doctor"
+                  value={doctorId}
+                  onChange={(event) => setDoctorId(event.target.value)}
+                  disabled={!doctors.length}
+                >
+                  {doctors.map((doctor) => (
+                    <option key={doctor.id} value={doctor.id}>
+                      {doctor.name}{doctor.specialization ? ` · ${doctor.specialization}` : ""}
+                    </option>
+                  ))}
+                </select>
+                {doctors.length > 0 && (
+                  <>
+                    <label htmlFor="appointment-date">Available date</label>
+                    <select
+                      id="appointment-date"
+                      value={appointmentDate}
+                      onChange={(event) => setAppointmentDate(event.target.value)}
+                      disabled={!dates.length}
+                    >
+                      {dates.map((date) => <option key={date} value={date}>{dateLabel(date)}</option>)}
+                    </select>
+                    <label htmlFor="appointment-slot">Available time</label>
+                    <select
+                      id="appointment-slot"
+                      value={selectedSlot}
+                      onChange={(event) => setSelectedSlot(event.target.value)}
+                      disabled={!slots.length}
+                      required
+                    >
+                      <option value="">Select an open time</option>
+                      {slots.map((slot) => (
+                        <option key={slot.id} value={slot.id}>{timeLabel(slot.startsAt)}</option>
+                      ))}
+                    </select>
+                  </>
+                )}
+                {!doctors.length ? (
+                  <p className="patient-empty-state">No Doctors are available yet.</p>
+                ) : !dates.length ? (
+                  <p className="patient-empty-state">No open appointment dates for this Doctor.</p>
+                ) : !slots.length ? (
+                  <p className="patient-empty-state">No open times on this date. Choose another date or Doctor.</p>
+                ) : null}
+                <button className="patient-primary-button" type="submit" disabled={booking || !selectedSlot}>
+                  {booking ? "Booking..." : "Book appointment"}
+                </button>
+              </form>
+            </section>
+
+            <section className="patient-card patient-history patient-appointments" aria-labelledby="history-title">
+              <p className="patient-eyebrow">Your schedule</p>
+              <h2 id="history-title">Your appointments</h2>
+              {appointments.length ? (
+                <ul className="patient-appointment-list">
+                  {appointments.map((appointment) => (
+                    <li key={appointment.id}>
+                      <div className="patient-appointment-main">
+                        <strong>{appointment.doctor?.name || "Doctor"}</strong>
+                        <span>{dateLabel(appointment.clinicDate)} · {timeLabel(appointment.startsAt)}</span>
+                      </div>
+                      <div className="patient-appointment-meta">
+                        <span>Token {appointment.tokenNumber}</span>
+                        <span>{appointment.status}</span>
+                        {appointment.queuePosition && (
+                          <span>Queue #{appointment.queuePosition} · about {appointment.estimatedWaitMinutes} min wait</span>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
               ) : (
-                <div className="patient-empty-state">
-                  <span className="history-icon" aria-hidden="true">▦</span>
-                  <p>Appointment history will appear here when appointments are available.</p>
-                  <span className="history-status">Not connected yet</span>
-                </div>
+                <p className="patient-empty-state">You don’t have any appointments yet.</p>
               )}
             </section>
           </div>

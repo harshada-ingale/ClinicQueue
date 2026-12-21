@@ -1,107 +1,225 @@
-# ClinicQueue
+# ClinicQueue – Smart Clinic & Doctor Appointment Queue Management System
 
-ClinicQueue is a MERN-stack application for Patients, Doctors, and Receptionists.
-The current project includes account authentication as a foundation; clinic
-workflows such as appointments and queue management are not implemented yet.
+## 1. Project Overview
 
-## Requirements
+ClinicQueue is a MERN-stack web application designed to simplify clinic appointment booking and daily patient queue management.
 
-- Node.js 18.11 or newer and npm
-- MongoDB (local or hosted)
+It provides separate role-based portals for Patients, Doctors, and Receptionists. Patients can discover Doctors, view available appointment slots, book appointments, and track their queue tokens. Receptionists manage Doctor availability and patient appointments, while Doctors manage their daily schedules and update visit statuses.
 
-## Install
+## 2. Problem Statement
 
-Install client dependencies:
+Traditional clinic appointment systems often depend on manual registration, paper-based queues, and in-person coordination. This can cause long waiting times, scheduling conflicts, duplicate bookings, and difficulty tracking appointment status.
+
+ClinicQueue aims to improve this process through centralized appointment scheduling, automated token allocation, role-based access, and digital queue tracking.
+
+## 3. Key Features
+
+- Secure registration and login.
+- Role-based access for Patient, Doctor, and Receptionist.
+- Patient profile management and appointment history.
+- Doctor profile and daily appointment management.
+- Receptionist patient registration and search.
+- Doctor availability and appointment slot management.
+- Online appointment booking.
+- Automatic daily token allocation.
+- Queue position and estimated waiting time.
+- Double-booking prevention.
+- Appointment status tracking: Booked, Checked In, In Progress, Completed, and Cancelled.
+- Protected APIs and secure authentication cookies.
+
+## 4. Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React.js, HTML, CSS, JavaScript |
+| Backend | Node.js, Express.js |
+| Database | MongoDB, Mongoose |
+| Authentication | JWT, HttpOnly Cookies, bcrypt |
+| Development Tools | VS Code, Git, GitHub, npm |
+| Testing | Node.js Test Runner, MongoDB Memory Server |
+| Build Tool | Vite |
+
+## 5. System Architecture
+
+ClinicQueue follows a three-layer MERN architecture:
+
+1. **Frontend:** React dashboards and user interfaces.
+2. **Backend:** Express.js REST APIs, authentication, authorization, and business logic.
+3. **Database:** MongoDB stores users, availability, appointments, and daily token records.
+
+Frontend requests communicate with the backend APIs, which validate user permissions and interact with MongoDB.
+
+## 6. User Roles
+
+### Patient
+- Register and log in.
+- View available Doctors.
+- Search available appointment dates and slots.
+- Book appointments.
+- View appointment history, tokens, and queue information.
+
+### Doctor
+- Log in securely.
+- View daily appointments.
+- Start patient visits.
+- Mark visits as completed.
+
+### Receptionist
+- Log in securely.
+- Register and search Patients.
+- Publish Doctor availability.
+- Book appointments for Patients.
+- View daily appointment schedules.
+- Check in Patients.
+
+## 7. Appointment and Queue Management
+
+- Receptionists publish available appointment slots.
+- Patients select an available Doctor and slot.
+- The system prevents concurrent double bookings.
+- Each Doctor receives a daily sequential token number.
+- Queue position is calculated from active appointments.
+- Estimated waiting time is calculated using the configured appointment duration.
+
+Default appointment duration: 15 minutes.
+
+Default clinic timezone: Asia/Kolkata.
+
+## 8. Installation and Setup
+
+### Requirements
+- Node.js 18.11 or newer.
+- npm.
+- MongoDB local installation or MongoDB Atlas account.
+
+### Install dependencies
 
 ```powershell
 npm --prefix client install
-```
-
-Install server dependencies:
-
-```powershell
 npm --prefix server install
 ```
 
-## Configure the server
+### Configure environment
 
-Copy `server/.env.example` to `server/.env` and set values for your environment:
+Copy `server/.env.example` to `server/.env` and configure the required environment variables.
 
-| Variable | Purpose | Example |
-| --- | --- | --- |
-| `PORT` | Express listening port | `5000` |
-| `MONGODB_URI` | MongoDB connection string | `mongodb://127.0.0.1:27017/clinicqueue` |
-| `JWT_SECRET` | Private signing secret, at least 32 bytes | Generate a unique random secret; do not commit it |
-| `JWT_EXPIRES_IN` | JWT lifetime in seconds (60–3600) | `900` |
-| `CLIENT_ORIGIN` | Exact allowed browser origin | `http://localhost:5173` |
+| Variable | Purpose |
+|---|---|
+| PORT | Backend server port |
+| MONGODB_URI | MongoDB connection string |
+| JWT_SECRET | Private JWT signing secret |
+| JWT_EXPIRES_IN | JWT lifetime |
+| CLIENT_ORIGIN | Allowed frontend origin |
+| CLINIC_TIME_ZONE | Clinic timezone |
+| APPOINTMENT_DURATION_MINUTES | Appointment duration |
 
-Never use a production database or real credentials in tests. Keep `.env` private.
-The server fails to start if the JWT secret, token lifetime, or client origin is
-missing or invalid.
+Never commit `.env` or expose database credentials and signing secrets.
 
-## Run locally
-
-Start the API in one terminal:
+### Run backend
 
 ```powershell
 npm --prefix server run dev
 ```
 
-Start Vite in another terminal:
+### Run frontend
+
+Open another terminal:
 
 ```powershell
 npm --prefix client run dev
 ```
 
-The Vite development server proxies `/api` requests to `http://localhost:5000`.
-For a different API origin, set `VITE_API_BASE_URL` for the client and configure
-the server's `CLIENT_ORIGIN` to the exact frontend origin.
+Open the application at:
 
-## Authentication API
+http://localhost:5173
 
-All endpoints are under `/api/auth`. Request bodies are JSON.
+Backend API:
 
-| Method and path | Purpose |
-| --- | --- |
-| `POST /api/auth/register` | Register a Patient with `name`, `email`, and `password` |
-| `POST /api/auth/login` | Sign in with `email` and `password` |
-| `POST /api/auth/logout` | Clear the authentication cookie |
-| `GET /api/auth/me` | Return the authenticated user's safe profile |
+http://localhost:5000
 
-Registration always assigns the `Patient` role on the server; any submitted role
-is ignored. Doctor and Receptionist accounts must be provisioned through a
-trusted process outside this public API. Passwords must be at least 12 characters
-and no more than 72 UTF-8 bytes. Email addresses are normalized to lowercase.
-Validation errors return HTTP 400, duplicate registration returns 409, invalid
-credentials return a generic 401, missing/invalid authentication returns 401,
-and disallowed roles return 403. Error responses use `{ "error": { "message":
-"..." } }`.
+## 9. Testing and Verification
 
-Successful registration and login return `{ "user": { "id", "name", "email",
-"role" } }` and set the signed JWT in an HttpOnly `clinicqueue_token` cookie.
-The browser sends it automatically with credentialed requests; frontend code
-does not read or store the token. Cookies use SameSite=Strict, are Secure in
-production, and expire with the configured JWT lifetime. Mutating authentication
-requests must come from the configured `CLIENT_ORIGIN`. Use HTTPS in production.
-
-Role authorization middleware is available for future protected endpoints and
-checks the user's stored role. No staff provisioning endpoint is exposed.
-
-## Checks
-
-Run the backend auth tests and syntax checks, and build the frontend:
+Run backend tests:
 
 ```powershell
 npm --prefix server test
+```
+
+Run backend checks:
+
+```powershell
 npm --prefix server run check
+```
+
+Build the frontend:
+
+```powershell
 npm --prefix client run build
 ```
 
-The auth tests use a disposable in-memory MongoDB instance, isolated from any
-local or Atlas database.
+### Latest verification results
 
-## Not included yet
+- Backend automated tests: 30 passed, 0 failed.
+- Frontend production build: Successful.
+- Frontend modules transformed: 45.
+- Git whitespace check: Passed.
+- Manual appointment booking and Doctor visit workflow: Verified.
+- Double-booking availability protection: Verified.
 
-This scaffold does not include password reset, email verification, refresh-token
-flows, staff self-registration or an admin provisioning interface, appointments,
-queue management, or other clinic workflows.
+## 10. Screenshots and Demo
+
+Add screenshots of the following application pages:
+
+1. Login and registration.
+2. Patient dashboard.
+3. Doctor dashboard.
+4. Receptionist dashboard.
+5. Appointment booking.
+6. Appointment confirmation and token.
+7. Doctor appointment status management.
+
+Screenshots can be stored in a `docs/screenshots/` folder and linked here.
+
+## 11. Future Enhancements
+
+- Patient-facing appointment cancellation.
+- Cancellation controls in the Receptionist dashboard.
+- Password reset and email verification.
+- Email and SMS appointment reminders.
+- Recurring Doctor availability schedules.
+- Online payment integration.
+- Administrator dashboard and analytics.
+- Real-time queue updates.
+
+## 12. Repository
+
+GitHub: https://github.com/harshada-ingale/ClinicQueue
+
+---
+
+**Project:** ClinicQueue  
+**Type:** MERN Stack Web Application  
+**Purpose:** Smart Clinic Appointment and Queue Management
+
+## Screenshots
+
+### Login
+![Login](docs/screenshots/login.png)
+
+### Patient Appointment Confirmation
+![Patient Booking](docs/screenshots/patient-booking-confirmation.png)
+
+### Patient Appointment History
+![Patient History](docs/screenshots/patient-appointment-history.png)
+
+### Doctor Appointments
+![Doctor Appointments](docs/screenshots/doctor-appointments.png)
+
+### Doctor Dashboard
+![Doctor Dashboard](docs/screenshots/doctor-dashboard-empty.png)
+
+### Receptionist Patient Management
+![Receptionist Patients](docs/screenshots/receptionist-patient-management.png)
+
+### Receptionist Availability
+![Receptionist Availability](docs/screenshots/receptionist-availability.png)

@@ -31,6 +31,11 @@ const userSchema = new mongoose.Schema(
       required: true,
       default: "Patient",
     },
+    specialization: {
+      type: String,
+      trim: true,
+      maxlength: 100,
+    },
   },
   { timestamps: true },
 );

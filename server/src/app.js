@@ -1,8 +1,11 @@
 import express from "express";
 import cookieParser from "cookie-parser";
 import cors from "cors";
+import appointmentRoutes from "./features/appointments/appointment.routes.js";
 import authRoutes from "./features/auth/auth.routes.js";
+import doctorRoutes from "./features/doctors/doctor.routes.js";
 import patientRoutes from "./features/patients/patient.routes.js";
+import receptionistRoutes from "./features/receptionists/receptionist.routes.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 
 const app = express();
@@ -23,7 +26,10 @@ app.get("/", (_request, response) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/appointments", appointmentRoutes);
+app.use("/api/doctors", doctorRoutes);
 app.use("/api/patients", patientRoutes);
+app.use("/api/receptionists", receptionistRoutes);
 app.use(errorHandler);
 
 export default app;

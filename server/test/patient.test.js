@@ -167,8 +167,8 @@ test("duplicate email returns conflict without modifying either patient's data",
   assert.equal(storedOther.email, "other@example.com");
 });
 
-test("appointment history is an authenticated patient-only integration placeholder", async () => {
+test("appointment history is authenticated, Patient-only, and starts empty", async () => {
   const response = await request("/me/appointments", { user: patient });
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { appointments: [], available: false });
+  assert.deepEqual(await response.json(), { appointments: [] });
 });

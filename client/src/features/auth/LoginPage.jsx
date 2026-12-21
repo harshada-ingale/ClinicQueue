@@ -30,7 +30,13 @@ export default function LoginPage() {
     setPending(true);
     try {
       const authenticatedUser = await login(form);
-      const defaultPath = authenticatedUser.role === "Patient" ? "/patient" : "/";
+      const defaultPath = authenticatedUser.role === "Patient"
+        ? "/patient"
+        : authenticatedUser.role === "Doctor"
+          ? "/doctor"
+          : authenticatedUser.role === "Receptionist"
+            ? "/receptionist"
+            : "/";
       navigate(location.state?.from?.pathname || defaultPath, { replace: true });
     } catch (requestError) {
       setError(requestError.message);

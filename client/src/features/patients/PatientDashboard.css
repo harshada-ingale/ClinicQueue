@@ -113,7 +113,8 @@
   font-weight: 650;
 }
 
-.patient-profile-form input {
+.patient-profile-form input,
+.patient-profile-form select {
   width: 100%;
   min-height: 2.9rem;
   padding: 0.65rem 0.8rem;
@@ -123,6 +124,7 @@
 }
 
 .patient-profile-form input:focus-visible,
+.patient-profile-form select:focus-visible,
 .patient-profile-form button:focus-visible,
 .patient-signout:focus-visible {
   outline: 3px solid rgb(66 99 235 / 35%);
@@ -155,6 +157,44 @@
 
 .patient-history > h2 {
   margin-bottom: 1.5rem;
+}
+
+.patient-appointments {
+  grid-column: 1 / -1;
+}
+
+.patient-appointment-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.patient-appointment-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding: 1rem;
+  border: 1px solid #e1e7f0;
+  border-radius: 0.7rem;
+}
+
+.patient-appointment-main,
+.patient-appointment-meta {
+  display: grid;
+  gap: 0.35rem;
+  color: #59677d;
+  font-size: 0.9rem;
+}
+
+.patient-appointment-main strong {
+  color: #17243b;
+}
+
+.patient-appointment-meta {
+  justify-items: end;
 }
 
 .patient-empty-state {
@@ -227,6 +267,14 @@
 @media (max-width: 700px) {
   .patient-grid {
     grid-template-columns: 1fr;
+  }
+
+  .patient-appointments {
+    grid-column: auto;
+  }
+
+  .patient-appointment-meta {
+    justify-items: start;
   }
 
   .patient-heading {
