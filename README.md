@@ -1,196 +1,225 @@
-# ClinicQueue
+# ClinicQueue – Smart Clinic & Doctor Appointment Queue Management System
 
-ClinicQueue is a MERN-stack application for Patients, Doctors, and Receptionists.
-It provides role-based authentication, patient and staff portals, appointment
-booking, and daily doctor queues.
+## 1. Project Overview
 
-## Requirements
+ClinicQueue is a MERN-stack web application designed to simplify clinic appointment booking and daily patient queue management.
 
-- Node.js 18.11 or newer and npm
-- MongoDB (local or hosted)
+It provides separate role-based portals for Patients, Doctors, and Receptionists. Patients can discover Doctors, view available appointment slots, book appointments, and track their queue tokens. Receptionists manage Doctor availability and patient appointments, while Doctors manage their daily schedules and update visit statuses.
 
-## Install
+## 2. Problem Statement
 
-Install client dependencies:
+Traditional clinic appointment systems often depend on manual registration, paper-based queues, and in-person coordination. This can cause long waiting times, scheduling conflicts, duplicate bookings, and difficulty tracking appointment status.
+
+ClinicQueue aims to improve this process through centralized appointment scheduling, automated token allocation, role-based access, and digital queue tracking.
+
+## 3. Key Features
+
+- Secure registration and login.
+- Role-based access for Patient, Doctor, and Receptionist.
+- Patient profile management and appointment history.
+- Doctor profile and daily appointment management.
+- Receptionist patient registration and search.
+- Doctor availability and appointment slot management.
+- Online appointment booking.
+- Automatic daily token allocation.
+- Queue position and estimated waiting time.
+- Double-booking prevention.
+- Appointment status tracking: Booked, Checked In, In Progress, Completed, and Cancelled.
+- Protected APIs and secure authentication cookies.
+
+## 4. Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React.js, HTML, CSS, JavaScript |
+| Backend | Node.js, Express.js |
+| Database | MongoDB, Mongoose |
+| Authentication | JWT, HttpOnly Cookies, bcrypt |
+| Development Tools | VS Code, Git, GitHub, npm |
+| Testing | Node.js Test Runner, MongoDB Memory Server |
+| Build Tool | Vite |
+
+## 5. System Architecture
+
+ClinicQueue follows a three-layer MERN architecture:
+
+1. **Frontend:** React dashboards and user interfaces.
+2. **Backend:** Express.js REST APIs, authentication, authorization, and business logic.
+3. **Database:** MongoDB stores users, availability, appointments, and daily token records.
+
+Frontend requests communicate with the backend APIs, which validate user permissions and interact with MongoDB.
+
+## 6. User Roles
+
+### Patient
+- Register and log in.
+- View available Doctors.
+- Search available appointment dates and slots.
+- Book appointments.
+- View appointment history, tokens, and queue information.
+
+### Doctor
+- Log in securely.
+- View daily appointments.
+- Start patient visits.
+- Mark visits as completed.
+
+### Receptionist
+- Log in securely.
+- Register and search Patients.
+- Publish Doctor availability.
+- Book appointments for Patients.
+- View daily appointment schedules.
+- Check in Patients.
+
+## 7. Appointment and Queue Management
+
+- Receptionists publish available appointment slots.
+- Patients select an available Doctor and slot.
+- The system prevents concurrent double bookings.
+- Each Doctor receives a daily sequential token number.
+- Queue position is calculated from active appointments.
+- Estimated waiting time is calculated using the configured appointment duration.
+
+Default appointment duration: 15 minutes.
+
+Default clinic timezone: Asia/Kolkata.
+
+## 8. Installation and Setup
+
+### Requirements
+- Node.js 18.11 or newer.
+- npm.
+- MongoDB local installation or MongoDB Atlas account.
+
+### Install dependencies
 
 ```powershell
 npm --prefix client install
-```
-
-Install server dependencies:
-
-```powershell
 npm --prefix server install
 ```
 
-## Configure the server
+### Configure environment
 
-Copy `server/.env.example` to `server/.env` and set values for your environment:
+Copy `server/.env.example` to `server/.env` and configure the required environment variables.
 
-| Variable | Purpose | Example |
-| --- | --- | --- |
-| `PORT` | Express listening port | `5000` |
-| `MONGODB_URI` | MongoDB connection string | `mongodb://127.0.0.1:27017/clinicqueue` |
-| `JWT_SECRET` | Private signing secret, at least 32 bytes | Generate a unique random secret; do not commit it |
-| `JWT_EXPIRES_IN` | JWT lifetime in seconds (60–3600) | `900` |
-| `CLIENT_ORIGIN` | Exact allowed browser origin | `http://localhost:5173` |
-| `CLINIC_TIME_ZONE` | IANA timezone used for clinic days and queue tokens | `Asia/Kolkata` |
-| `APPOINTMENT_DURATION_MINUTES` | Appointment duration and wait estimate unit (divisor of 60 from 5–60) | `15` |
+| Variable | Purpose |
+|---|---|
+| PORT | Backend server port |
+| MONGODB_URI | MongoDB connection string |
+| JWT_SECRET | Private JWT signing secret |
+| JWT_EXPIRES_IN | JWT lifetime |
+| CLIENT_ORIGIN | Allowed frontend origin |
+| CLINIC_TIME_ZONE | Clinic timezone |
+| APPOINTMENT_DURATION_MINUTES | Appointment duration |
 
-Never use a production database or real credentials in tests. Keep `.env` private.
-The server fails to start if the JWT secret, token lifetime, or client origin is
-missing or invalid.
+Never commit `.env` or expose database credentials and signing secrets.
 
-## Run locally
-
-Start the API in one terminal:
+### Run backend
 
 ```powershell
 npm --prefix server run dev
 ```
 
-Start Vite in another terminal:
+### Run frontend
+
+Open another terminal:
 
 ```powershell
 npm --prefix client run dev
 ```
 
-The Vite development server proxies `/api` requests to `http://localhost:5000`.
-For a different API origin, set `VITE_API_BASE_URL` for the client and configure
-the server's `CLIENT_ORIGIN` to the exact frontend origin.
+Open the application at:
 
-## Authentication API
+http://localhost:5173
 
-All endpoints are under `/api/auth`. Request bodies are JSON.
+Backend API:
 
-| Method and path | Purpose |
-| --- | --- |
-| `POST /api/auth/register` | Register a Patient with `name`, `email`, and `password` |
-| `POST /api/auth/login` | Sign in with `email` and `password` |
-| `POST /api/auth/logout` | Clear the authentication cookie |
-| `GET /api/auth/me` | Return the authenticated user's safe profile |
+http://localhost:5000
 
-Registration always assigns the `Patient` role on the server; any submitted role
-is ignored. Doctor and Receptionist accounts must be provisioned through a
-trusted process outside this public API. Passwords must be at least 12 characters
-and no more than 72 UTF-8 bytes. Email addresses are normalized to lowercase.
-Validation errors return HTTP 400, duplicate registration returns 409, invalid
-credentials return a generic 401, missing/invalid authentication returns 401,
-and disallowed roles return 403. Error responses use `{ "error": { "message":
-"..." } }`.
+## 9. Testing and Verification
 
-Successful registration and login return `{ "user": { "id", "name", "email",
-"role" } }` and set the signed JWT in an HttpOnly `clinicqueue_token` cookie.
-The browser sends it automatically with credentialed requests; frontend code
-does not read or store the token. Cookies use SameSite=Strict, are Secure in
-production, and expire with the configured JWT lifetime. Mutating authentication
-requests must come from the configured `CLIENT_ORIGIN`. Use HTTPS in production.
-
-Role authorization middleware is available for future protected endpoints and
-checks the user's stored role. No staff provisioning endpoint is exposed.
-
-## Patient and Doctor portals
-
-Patient accounts use the protected `/patient` dashboard and `/api/patients`
-endpoints. Doctor accounts use the protected `/doctor` dashboard and these
-Doctor-only endpoints:
-
-| Method and path | Purpose |
-| --- | --- |
-| `GET /api/doctors/me` | Return the authenticated Doctor's safe profile |
-| `PATCH /api/doctors/me` | Update the authenticated Doctor's `name` and `specialization` |
-
-Doctor endpoints require the signed authentication cookie and a stored `Doctor`
-role. Profile operations are scoped to the signed-in user's existing account;
-role, user ID, email, and password cannot be changed through the Doctor profile
-API. `specialization` is an optional profile field on the shared User record.
-Doctor and Receptionist accounts are provisioned through a trusted process;
-public registration remains Patient-only.
-
-The Doctor dashboard shows appointments by clinic date. Doctors can move a
-Booked or Checked In appointment to In Progress, then mark an In Progress
-appointment Completed. Doctors cannot modify appointments assigned to another
-Doctor.
-
-## Receptionist portal
-
-Receptionists use the protected `/receptionist` dashboard to search registered
-patients and create Patient accounts. These APIs require an authenticated user
-whose stored role is `Receptionist`:
-
-| Method and path | Purpose |
-| --- | --- |
-| `GET /api/receptionists/patients?search=...` | Search Patient names and email addresses, or list the latest 100 Patients |
-| `POST /api/receptionists/patients` | Register a Patient with `name`, `email`, and `password` |
-
-Patient-list results include only each Patient's id, name, email, role, and
-registration timestamp; passwords and password hashes are never returned.
-Patient registration normalizes email, validates credentials using the same
-rules as public signup, and assigns the `Patient` role on the server. The
-Receptionist UI and API do not allow role assignment or updates. Public
-registration remains Patient-only, and Doctor/Receptionist accounts require
-trusted out-of-band provisioning.
-
-## Appointments and queue management
-
-Appointment APIs require the signed authentication cookie and the role shown
-below. All timestamps sent to or returned from the API are ISO 8601 UTC
-instants. `date` query parameters use the clinic-local `YYYY-MM-DD` date.
-Receptionists publish each Doctor's bookable slots explicitly; each slot lasts
-`APPOINTMENT_DURATION_MINUTES` (15 minutes by default). Slot start times must
-align with this duration in the configured clinic timezone. Patients can only
-book future slots published by a Receptionist.
-
-| Method and path | Role | Purpose |
-| --- | --- | --- |
-| `GET /api/appointments/doctors` | Patient | List Doctors' names and specializations |
-| `GET /api/appointments/availability/dates?doctorId=...` | Patient | List dates with open future slots |
-| `GET /api/appointments/availability?doctorId=...&date=YYYY-MM-DD` | Patient | List open slots for a Doctor and clinic date |
-| `POST /api/appointments` | Patient | Book own appointment with `{ "slotId": "..." }` |
-| `GET /api/patients/me/appointments` | Patient | List only the signed-in Patient's appointments |
-| `GET /api/doctors/appointments?date=YYYY-MM-DD` | Doctor | List the signed-in Doctor's daily appointments |
-| `PATCH /api/doctors/appointments/:appointmentId/status` | Doctor | Set status to `In Progress` or `Completed` |
-| `GET /api/receptionists/doctors` | Receptionist | List safe Doctor details for schedule management |
-| `POST /api/receptionists/availability` | Receptionist | Publish a slot with `{ "doctorId": "...", "startsAt": "..." }` |
-| `GET /api/receptionists/availability?doctorId=...&date=YYYY-MM-DD` | Receptionist | List open slots for schedule and booking controls |
-| `DELETE /api/receptionists/availability/:slotId` | Receptionist | Remove an open, unbooked slot |
-| `GET /api/receptionists/appointments?date=YYYY-MM-DD` | Receptionist | List appointments for the clinic date (defaults to today) |
-| `POST /api/receptionists/appointments` | Receptionist | Book a slot for `{ "patientId": "...", "slotId": "..." }` |
-| `PATCH /api/receptionists/appointments/:appointmentId/status` | Receptionist | Check in a Booked appointment or cancel a Booked/Checked In appointment |
-
-Appointments transition through `Booked`, `Checked In`, `In Progress`,
-`Completed`, and `Cancelled`. Receptionists can check in and cancel; Doctors
-can start and complete visits. Completed and Cancelled records remain in
-history. Cancellation or completion releases the slot. The database enforces a
-unique Doctor/start-time slot and only one active appointment per slot; a slot
-being booked concurrently returns HTTP 409 to other requests.
-
-Each Doctor receives a daily, one-based token sequence keyed to the clinic
-date. Atomic counter updates and unique database indexes prevent duplicate
-tokens under concurrent bookings. Patient and staff appointment responses
-include safe names, status, token, active queue position, and an estimated wait
-in minutes. The estimate is `(active queue position - 1) ×
-APPOINTMENT_DURATION_MINUTES`; Completed and Cancelled appointments have no
-active queue position. Passwords and hashes are excluded from all appointment
-and availability responses. Patients only receive their own appointment
-history; Doctors only receive their own schedule.
-
-## Checks
-
-Run the backend authentication, Patient, Doctor, Receptionist, and appointment
-API tests and syntax checks, and build the frontend:
+Run backend tests:
 
 ```powershell
 npm --prefix server test
+```
+
+Run backend checks:
+
+```powershell
 npm --prefix server run check
+```
+
+Build the frontend:
+
+```powershell
 npm --prefix client run build
 ```
 
-Backend API tests use disposable in-memory MongoDB instances, isolated from any
-local or Atlas database.
+### Latest verification results
 
-## Not included yet
+- Backend automated tests: 30 passed, 0 failed.
+- Frontend production build: Successful.
+- Frontend modules transformed: 45.
+- Git whitespace check: Passed.
+- Manual appointment booking and Doctor visit workflow: Verified.
+- Double-booking availability protection: Verified.
 
-This project does not include password reset, email verification, refresh-token
-flows, staff self-registration, recurring availability schedules, payments,
-notifications, or administrator tooling.
+## 10. Screenshots and Demo
+
+Add screenshots of the following application pages:
+
+1. Login and registration.
+2. Patient dashboard.
+3. Doctor dashboard.
+4. Receptionist dashboard.
+5. Appointment booking.
+6. Appointment confirmation and token.
+7. Doctor appointment status management.
+
+Screenshots can be stored in a `docs/screenshots/` folder and linked here.
+
+## 11. Future Enhancements
+
+- Patient-facing appointment cancellation.
+- Cancellation controls in the Receptionist dashboard.
+- Password reset and email verification.
+- Email and SMS appointment reminders.
+- Recurring Doctor availability schedules.
+- Online payment integration.
+- Administrator dashboard and analytics.
+- Real-time queue updates.
+
+## 12. Repository
+
+GitHub: https://github.com/harshada-ingale/ClinicQueue
+
+---
+
+**Project:** ClinicQueue  
+**Type:** MERN Stack Web Application  
+**Purpose:** Smart Clinic Appointment and Queue Management
+
+## Screenshots
+
+### Login
+![Login](docs/screenshots/login.png)
+
+### Patient Appointment Confirmation
+![Patient Booking](docs/screenshots/patient-booking-confirmation.png)
+
+### Patient Appointment History
+![Patient History](docs/screenshots/patient-appointment-history.png)
+
+### Doctor Appointments
+![Doctor Appointments](docs/screenshots/doctor-appointments.png)
+
+### Doctor Dashboard
+![Doctor Dashboard](docs/screenshots/doctor-dashboard-empty.png)
+
+### Receptionist Patient Management
+![Receptionist Patients](docs/screenshots/receptionist-patient-management.png)
+
+### Receptionist Availability
+![Receptionist Availability](docs/screenshots/receptionist-availability.png)
