@@ -109,10 +109,32 @@ The Doctor dashboard includes an appointments empty state until the separate
 Appointment Module is available. It does not create appointments or show
 invented appointment data.
 
+## Receptionist portal
+
+Receptionists use the protected `/receptionist` dashboard to search registered
+patients and create Patient accounts. These APIs require an authenticated user
+whose stored role is `Receptionist`:
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET /api/receptionists/patients?search=...` | Search Patient names and email addresses, or list the latest 100 Patients |
+| `POST /api/receptionists/patients` | Register a Patient with `name`, `email`, and `password` |
+
+Patient-list results include only each Patient's id, name, email, role, and
+registration timestamp; passwords and password hashes are never returned.
+Patient registration normalizes email, validates credentials using the same
+rules as public signup, and assigns the `Patient` role on the server. The
+Receptionist UI and API do not allow role assignment or updates. Public
+registration remains Patient-only, and Doctor/Receptionist accounts require
+trusted out-of-band provisioning.
+
+The Receptionist module does not include appointment booking or queue
+management.
+
 ## Checks
 
-Run the backend authentication, Patient, and Doctor API tests and syntax checks,
-and build the frontend:
+Run the backend authentication, Patient, Doctor, and Receptionist API tests and
+syntax checks, and build the frontend:
 
 ```powershell
 npm --prefix server test

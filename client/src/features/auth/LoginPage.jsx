@@ -34,7 +34,9 @@ export default function LoginPage() {
         ? "/patient"
         : authenticatedUser.role === "Doctor"
           ? "/doctor"
-          : "/";
+          : authenticatedUser.role === "Receptionist"
+            ? "/receptionist"
+            : "/";
       navigate(location.state?.from?.pathname || defaultPath, { replace: true });
     } catch (requestError) {
       setError(requestError.message);
