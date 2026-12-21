@@ -1,8 +1,31 @@
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider.jsx";
+import {
+  getDoctorAppointments,
+  updateDoctorAppointment,
+} from "../appointments/appointmentApi.js";
 import { getDoctorProfile, updateDoctorProfile } from "./doctorApi.js";
 import "./DoctorDashboard.css";
+
+function clinicToday() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
+function timeLabel(value) {
+  return new Date(value).toLocaleTimeString(undefined, {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "Asia/Kolkata",
+  });
+}
 
 function validateProfile({ name, specialization }) {
   if (!name.trim() || name.trim().length > 100) {
@@ -17,6 +40,9 @@ function validateProfile({ name, specialization }) {
 export default function DoctorDashboard() {
   const { user, loading: authLoading, logout, updateUser } = useAuth();
   const [profile, setProfile] = useState(null);
+  const [appointments, setAppointments] = useState([]);
+  const [appointmentDate, setAppointmentDate] = useState(clinicToday);
+  const [updatingAppointment, setUpdatingAppointment] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -41,6 +67,21 @@ export default function DoctorDashboard() {
       active = false;
     };
   }, [user]);
+
+  useEffect(() => {
+    if (!user || user.role !== "Doctor") return undefined;
+    let active = true;
+    getDoctorAppointments(appointmentDate)
+      .then((result) => {
+        if (active) setAppointments(result);
+      })
+      .catch((requestError) => {
+        if (active) setError(requestError.message);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user, appointmentDate]);
 
   if (authLoading) {
     return <main className="doctor-loading" role="status">Loading your account...</main>;
@@ -81,6 +122,23 @@ export default function DoctorDashboard() {
       await logout();
     } catch (requestError) {
       setError(requestError.message);
+    }
+  }
+
+  async function handleAppointmentStatus(appointmentId, status) {
+    setError("");
+    setNotice("");
+    setUpdatingAppointment(appointmentId);
+    try {
+      const updated = await updateDoctorAppointment(appointmentId, status);
+      setAppointments((current) => current.map((appointment) => (
+        appointment.id === updated.id ? updated : appointment
+      )));
+      setNotice(`Appointment marked ${status.toLowerCase()}.`);
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setUpdatingAppointment("");
     }
   }
 
@@ -164,11 +222,51 @@ export default function DoctorDashboard() {
             <section className="doctor-card doctor-appointments" aria-labelledby="doctor-appointments-title">
               <p className="doctor-eyebrow">Schedule</p>
               <h2 id="doctor-appointments-title">Appointments</h2>
-              <div className="doctor-empty-state">
-                <span className="doctor-calendar-icon" aria-hidden="true">▦</span>
-                <p>Your appointments will appear here when the Appointment Module is available.</p>
-                <span className="doctor-status">Not connected yet</span>
-              </div>
+              <label className="doctor-date-label" htmlFor="doctor-appointment-date">Clinic date</label>
+              <input
+                className="doctor-date-input"
+                id="doctor-appointment-date"
+                type="date"
+                value={appointmentDate}
+                onChange={(event) => setAppointmentDate(event.target.value)}
+              />
+              {appointments.length ? (
+                <ul className="doctor-appointment-list">
+                  {appointments.map((appointment) => (
+                    <li key={appointment.id}>
+                      <div className="doctor-appointment-details">
+                        <strong>{timeLabel(appointment.startsAt)} · Token {appointment.tokenNumber}</strong>
+                        <span>{appointment.patient?.name || "Patient"} · {appointment.status}</span>
+                      </div>
+                      <div className="doctor-appointment-actions">
+                        {["Booked", "Checked In"].includes(appointment.status) && (
+                          <button
+                            type="button"
+                            onClick={() => handleAppointmentStatus(appointment.id, "In Progress")}
+                            disabled={updatingAppointment === appointment.id}
+                          >
+                            Start visit
+                          </button>
+                        )}
+                        {appointment.status === "In Progress" && (
+                          <button
+                            type="button"
+                            onClick={() => handleAppointmentStatus(appointment.id, "Completed")}
+                            disabled={updatingAppointment === appointment.id}
+                          >
+                            Complete
+                          </button>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="doctor-empty-state">
+                  <span className="doctor-calendar-icon" aria-hidden="true">▦</span>
+                  <p>No appointments are scheduled for this clinic date.</p>
+                </div>
+              )}
             </section>
           </div>
         ) : (

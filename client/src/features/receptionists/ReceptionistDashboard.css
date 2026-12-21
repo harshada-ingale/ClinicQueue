@@ -122,7 +122,8 @@
 }
 
 .receptionist-search,
-.receptionist-form input {
+.receptionist-form input,
+.receptionist-form select {
   width: 100%;
   min-height: 2.9rem;
   padding: 0.65rem 0.8rem;
@@ -134,6 +135,7 @@
 
 .receptionist-search:focus-visible,
 .receptionist-form input:focus-visible,
+.receptionist-form select:focus-visible,
 .receptionist-form button:focus-visible,
 .receptionist-signout:focus-visible {
   outline: 3px solid rgb(66 99 235 / 35%);
@@ -255,6 +257,102 @@
   opacity: 0.7;
 }
 
+.receptionist-appointment-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.receptionist-appointment-grid > .receptionist-card h2 {
+  margin-bottom: 1rem;
+}
+
+.receptionist-subheading {
+  margin: 1.5rem 0 0.75rem;
+  color: #29364b;
+  font-size: 1rem;
+}
+
+.receptionist-slot-list,
+.receptionist-appointment-list {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.receptionist-slot-list li,
+.receptionist-appointment-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  padding: 0.75rem;
+  border: 1px solid #e1e7f0;
+  border-radius: 0.6rem;
+  color: #59677d;
+  font-size: 0.88rem;
+}
+
+.receptionist-slot-list button,
+.receptionist-appointment-actions button {
+  min-height: 2.2rem;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid #cbd4e1;
+  border-radius: 0.45rem;
+  background: #fff;
+  color: #29364b;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.receptionist-appointments-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 1.5rem 0 0.75rem;
+}
+
+.receptionist-appointments-heading .receptionist-subheading {
+  margin: 0;
+}
+
+.receptionist-appointments-heading input {
+  min-height: 2.3rem;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid #cbd4e1;
+  border-radius: 0.45rem;
+  color: #29364b;
+  font: inherit;
+}
+
+.receptionist-appointment-details {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.receptionist-appointment-details strong {
+  color: #29364b;
+}
+
+.receptionist-appointment-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.receptionist-appointment-actions button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
 .receptionist-alert {
   margin: 0 0 1rem;
   padding: 0.8rem 1rem;
@@ -279,6 +377,10 @@
 
 @media (max-width: 760px) {
   .receptionist-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .receptionist-appointment-grid {
     grid-template-columns: 1fr;
   }
 

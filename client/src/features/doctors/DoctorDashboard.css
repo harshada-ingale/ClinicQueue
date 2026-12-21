@@ -159,6 +159,72 @@
   margin-bottom: 1.5rem;
 }
 
+.doctor-date-label {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: #29364b;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.doctor-date-input {
+  min-height: 2.7rem;
+  margin-bottom: 1rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #cbd4e1;
+  border-radius: 0.5rem;
+  color: #17243b;
+  font: inherit;
+}
+
+.doctor-appointment-list {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.doctor-appointment-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem;
+  border: 1px solid #e1e7f0;
+  border-radius: 0.7rem;
+}
+
+.doctor-appointment-details {
+  display: grid;
+  gap: 0.35rem;
+  color: #59677d;
+  font-size: 0.88rem;
+}
+
+.doctor-appointment-details strong {
+  color: #17243b;
+}
+
+.doctor-appointment-actions button {
+  min-height: 2.4rem;
+  padding: 0.45rem 0.7rem;
+  border: 0;
+  border-radius: 0.45rem;
+  background: #4263eb;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.doctor-appointment-actions button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
 .doctor-empty-state {
   display: grid;
   min-height: 13rem;

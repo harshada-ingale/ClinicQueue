@@ -130,6 +130,15 @@ test("Receptionist can list only safe Patient records and search by name or emai
   assert.equal(invalidSearch.status, 400);
 });
 
+test("Receptionist can discover safe Doctor records for availability management", async () => {
+  const response = await request("/doctors", { user: receptionist });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {
+    doctors: [{ id: doctor.id, name: "Doctor Example", specialization: "" }],
+  });
+  assert.equal((await request("/doctors", { user: patient })).status, 403);
+});
+
 test("Receptionist registration validates input, normalizes email, and always creates a Patient", async () => {
   const invalid = await request("/patients", {
     method: "POST",
